@@ -31,7 +31,10 @@ facts = {
 }
 
 # The release Felspar runs this job on for your key.
-brief = describe_job.sync(job, client=felspar.transport).to_dict()
+brief_response = describe_job.sync_detailed(job, client=felspar.transport)
+if brief_response.status_code != 200 or brief_response.parsed is None:
+    raise SystemExit(f"Felspar returned no brief ({brief_response.status_code}): {brief_response.content.decode()}")
+brief = brief_response.parsed.to_dict()
 
 response = decide_job.sync_detailed(
     job,
@@ -44,7 +47,7 @@ response = decide_job.sync_detailed(
         "facts": facts,
     }),
 )
-if response.status_code != 200:
+if response.status_code != 200 or response.parsed is None:
     raise SystemExit(f"Felspar refused the request ({response.status_code}): {response.content.decode()}")
 result = response.parsed.to_dict()["result"]
 if result is None:
