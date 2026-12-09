@@ -1,0 +1,138 @@
+name: Validate
+
+# The one required check of the Orchid factory contract (ORCHID-383), modelled on
+# Felspar's repository-shape.yml. Branch protection and agent.yaml
+# merge.requiredChecks both name the `validate` job.
+#
+#   pull_request (ready) - runs the checks. Drafts allocate no runner: each job's
+#                          condition reads the draft flag. Marking a pull request
+#                          ready starts a fresh run.
+#   draft opt-in         - draft-verification.yml calls this workflow when the
+#                          `ci:affected` label is added to a draft. That run never
+#                          produces the required `validate` result.
+#   push (main)          - each merge gets its own run and verdict; no merge's run is
+#                          cancelled by the next. The scope job skips the test jobs only
+#                          when a passing pull request run already tested this exact tree
+#                          (orchid-ci rule 3); anything it cannot confirm runs them all.
+#                          Logic and tests: scripts/tested-tree.mjs. Changing it, or the
+#                          validate job's condition, is a Critical change.
+#
+# Runner: `VERIFY_RUNNER` repository variable, else `ubuntu-latest` (a public repository).
+#
+# Filled from agent.yaml: quality.setup, then quality.verify (npm run check), then
+# the Python example, which only CI byte-compiles and imports (quality.ci). This
+# replaces the old test.yml, so validate is the one check workflow.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  scope:
+    # Push to main only: did a passing pull request run already test this exact tree?
+    # Writes skip=true or skip=false; a failed lookup says false and a failed job runs the tests.
+    if: github.event_name == 'push'
+    # Never runs for a pull request, so a fork cannot start it. GitHub's runners by default, like the other jobs.
+    runs-on: ${{ vars.VERIFY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.decide.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/tested-tree.mjs
+          sparse-checkout-cone-mode: false
+      # Fixed Node, not the repository's pin: this job runs one dependency-free script.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.ref_name }}
+        run: node scripts/tested-tree.mjs decide
+
+  checks:
+    needs: [scope]
+    # Drafts run nothing, except the `ci:affected` opt-in from draft-verification.yml.
+    # !cancelled(): the scope job is skipped on pull requests and may fail on a push; both run the checks.
+    if: ${{ !cancelled() && needs.scope.outputs.skip != 'true' && ((github.event.action != 'labeled' && github.event.pull_request.draft != true) || (github.event.action == 'labeled' && github.event.label.name == 'ci:affected')) }}
+    # Public repository: GitHub's runners by default, so an outside contributor's pull request does not
+    # default to Jog. That steers honest runs only: a fork can edit its own copy of this file, so the guard
+    # is Jog's runner group and fork-run approval (Brandon's).
+    runs-on: ${{ vars.VERIFY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      # Installs the root and each example on its own, exactly as someone copying it would.
+      - name: Set up (agent.yaml quality.setup)
+        run: node scripts/setup.mjs
+      - name: Check (agent.yaml quality.verify)
+        run: npm run check
+      # The Python example installs its pinned package on its own, the same way (agent.yaml quality.ci).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python example (agent.yaml quality.ci python-example)
+        run: bash scripts/check-python.sh
+
+  validate:
+    needs: [scope, checks]
+    # Draft pull requests report no required check, including a draft that opted
+    # in: the required check only ever comes from a non-draft run or a push to main.
+    # always(): without it GitHub skips this job when a job it needs fails, and a
+    # skipped required check counts as passing.
+    if: always() && github.event.pull_request.draft != true && github.event.action != 'labeled'
+    # Public repository: the same GitHub-hosted default as the checks job.
+    runs-on: ${{ vars.VERIFY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      # Skipped checks pass only on a push whose scope job proved the tree was already tested.
+      - name: Require every check to pass
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          SCOPE_SKIP: ${{ needs.scope.outputs.skip }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: test "$CHECKS_RESULT" = success || { test "$EVENT_NAME" = push && test "$SCOPE_RESULT" = success && test "$SCOPE_SKIP" = true && test "$CHECKS_RESULT" = skipped; }
+      # The tree this run tested (GITHUB_SHA is the merge candidate), for the push to main to compare.
+      # Recording never fails the required check: without the artifact, the push runs the tests.
+      - name: Record the tested tree
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p tested
+          gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha > tested/tree
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        with:
+          name: tested-tree
+          path: tested/tree
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true

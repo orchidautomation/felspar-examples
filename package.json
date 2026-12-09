@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/check-shared.mjs && node --test 'tests/*.test.mjs'",
+    "test": "node scripts/check-shared.mjs && node --test 'tests/*.test.mjs' 'scripts/*.test.mjs'",
+    "check": "node scripts/check-syntax.mjs && npm test && npm run test --prefix eve-agent-agentmail && npm test --prefix claude-code-hooks",
     "test:eve": "node scripts/check-eve-runtime.mjs"
   },
   "devDependencies": {
