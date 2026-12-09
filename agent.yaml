@@ -1,0 +1,80 @@
+schema: orchid.agent/v2
+# Felspar's examples. Work is tracked in Felspar's Linear team, whose default repository is felspar, so an
+# FSP issue reaches this repository by naming it under `## Repository` (`Primary: orchidautomation/felspar-examples`).
+# The repository is public: Linear issues are not mirrored to GitHub issues.
+linear:
+  team: FSP
+  githubIssues:
+    repository: orchidautomation/felspar-examples
+    mode: disabled
+# Commands are argv arrays, executed from the repository root, not shell strings.
+quality:
+  # npm ci at the root and in each example with a lockfile (each installs on its own, as someone copying it would).
+  setup: [node, scripts/setup.mjs]
+  setupCheck: [node, scripts/setup.mjs, --check]
+  fast: [npm, test]
+  # The examples' scripts parse, the shared-file check, the root tests, the scripted Eve proof and the hook tests.
+  verify: [npm, run, check]
+  # No affected-only selector: the whole check takes about a minute, so the affected check is the full one.
+  changed: [npm, run, check]
+  ci:
+    # Needs Python 3.11 or later; CI runs it on every pull request.
+    python-example: [bash, scripts/check-python.sh]
+verify: .agents/skills/verify-examples
+risk:
+  # The CI rules that guard merging, and the code people copy to keep an agent inside its decision: the action gate
+  # that decides what an email may say, and the hook that allows or blocks a coding agent's commands.
+  critical:
+    - '.github/**'
+    - 'scripts/tested-tree.mjs'
+    - 'scripts/pullfrog-autofix.mjs'
+    - 'scripts/agent-yaml.mjs'
+    - 'eve-agent-agentmail/agent/lib/felspar-gate.ts'
+    - 'eve-agent-agentmail/agent/hooks/**'
+    - 'claude-code-hooks/.claude/hooks/**'
+    - 'claude-code-hooks/.claude/settings.json'
+    - 'claude-code-hooks/.codex/hooks.json'
+  # Keys and tokens read from the environment, untrusted input (tickets, web pages, Linear), outbound email, and the
+  # Eve proof's network fence.
+  security:
+    - 'eve-agent*/agent/connections/**'
+    - 'eve-agent*/agent/lib/**'
+    - 'eve-agent*/agent/hooks/**'
+    - 'eve-agent*/agent/tools/**'
+    - 'claude-code-hooks/.claude/**'
+    - 'claude-code-hooks/.codex/**'
+    - 'no-agent/decide.mjs'
+    - 'no-agent-python/decide.py'
+    - 'crm-and-agent/*.mjs'
+    - 'scripts/eve-proof-fetch.mjs'
+    - 'scripts/check-eve-runtime.mjs'
+    - 'scripts/pullfrog-autofix.mjs'
+    - 'scripts/agent-yaml.mjs'
+# Pullfrog reviews every ready pull request here and finishes agent PRs (.github/PULLFROG.md).
+review:
+  pullfrog: required
+sharedFiles: [AGENTS.md, agent.yaml, README.md, scripts/check-shared.mjs]
+# No vendor skills: the examples call Felspar's public API and SDKs.
+skills: []
+# Agents merge their own verified PRs, as in felspar. Turning this on is Critical, so Brandon merges this file's
+# first version.
+merge:
+  agents: true
+  sizes: [Routine, Elevated]
+  requiredChecks: [validate, pullfrog-approval]
+  method: merge
+  # ORCHID-341's one-way doors, mapped to this repository. There is no database (no migrations group), no published
+  # SDK or API and no release tag: merging to main publishes the examples themselves, which people copy, and a revert
+  # undoes that. SDK pin bumps stay agent-mergeable.
+  oneWayDoors:
+    # 2. Secrets and keys: where an example reads its Felspar, model or AgentMail key.
+    - 'eve-agent*/agent/connections/**'
+    # 3. The CI rules that guard merging.
+    - '.github/workflows/**'
+    - 'scripts/tested-tree.mjs'
+    - 'scripts/pullfrog-autofix.mjs'
+    - 'agent.yaml'
+    - 'AGENTS.md'
+    # 4. Anything that emails people: the AgentMail example's inbox and its action gate.
+    - 'eve-agent-agentmail/agent/connections/agentmail.ts'
+    - 'eve-agent-agentmail/agent/lib/felspar-gate.ts'

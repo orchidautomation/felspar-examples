@@ -1,0 +1,28 @@
+name: Draft verification
+
+# One opt-in run for a draft: add the `ci:affected` label. It calls validate.yml,
+# whose `validate` job skips for drafts, so the opt-in never produces the required
+# check. Re-adding the label runs it again; a later push to the draft does not.
+
+on:
+  pull_request:
+    types: [labeled, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+# Keep unrelated labels out of both active and pending opt-in runs. Pushes and
+# ready transitions enter the opt-in group only to cancel obsolete draft work.
+concurrency:
+  group: draft-caller-${{ github.ref }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ci:affected' && 'ignored' || 'opt-in' }}
+  cancel-in-progress: true
+
+jobs:
+  draft-affected:
+    if: github.event.action == 'labeled' && github.event.pull_request.draft == true && github.event.label.name == 'ci:affected'
+    # A called workflow's jobs get no more than this: validate.yml's scope job asks for these reads.
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/validate.yml
