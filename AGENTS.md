@@ -11,7 +11,6 @@ Small, complete projects that show how to call Felspar: send a case's facts, get
 - Default branch: `main`. Work on feature branches; open PRs.
 - Brandon merges, except that you may merge your own PR in a repository whose base-branch `agent.yaml` sets `merge.agents: true`, once orchid-pr's merge gate passes on its exact head (see orchid-pr's merging reference). Critical changes, deploys, releases, package publishing and anything AGENTS.md reserves stay Brandon's; never enable auto-merge or a merge queue, or change branch protection.
 - Install and checks: use the `quality` commands in `agent.yaml`. Setup installs the root and each example from its own lockfile.
-- Use the Orchid Relay skills by default (`orchid-work`, `orchid-linear`, `orchid-pr`, `orchid-review`, `orchid-history`). Every task starts from a Linear issue; orchid-work's size decides whether it also needs a published plan.
 - Run locally: see `.agents/skills/verify-examples` (the scripted Eve proof and the hook tests need no key; a live decision needs a Felspar agent key).
 
 ## Conventions
