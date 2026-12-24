@@ -3,7 +3,7 @@
 Drive (from the repository root, after setup):
 
 ```bash
-npm run test --prefix eve-agent-agentmail
+npm run test:gate --prefix eve-agent-agentmail
 node --test tests/gate.test.mjs
 ```
 

@@ -7,12 +7,18 @@
     "node": ">=24.15.0"
   },
   "scripts": {
-    "test": "node ../scripts/check-eve-runtime.mjs . node_modules/@felspar/sdk/dist",
     "dev": "eve dev --no-default-extensions",
-    "serve": "eve dev --no-ui --no-default-extensions --port 2000"
+    "serve": "eve dev --no-ui --no-default-extensions --port 2000",
+    "typecheck": "tsc -p .",
+    "test": "tsc -p . && node --test 'test/*.test.mjs'",
+    "test:gate": "node ../scripts/check-eve-runtime.mjs . node_modules/@felspar/sdk/dist"
   },
   "dependencies": {
-    "@felspar/sdk": "^0.9.0",
-    "eve": "0.71.0"
+    "@felspar/sdk": "^0.10.0",
+    "eve": "1.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.3"
   }
 }

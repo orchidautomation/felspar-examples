@@ -1,6 +1,6 @@
 ---
 name: verify-examples
-description: Run felspar-examples on a branch and check a change to an example works - the scripted Eve proof of the action gate, the coding-agent hook against recorded Linear answers, and a live decision when a Felspar agent key is available. Use for orchid-work's Verify step in this repository, or when asked to run, try or check an example.
+description: Run felspar-examples on a branch and check a change to an example works - the offline Eve agent tests, the scripted Eve proof of the action gate, the coding-agent hook against recorded Linear answers, and a live decision when a Felspar agent key is available. Use for orchid-work's Verify step in this repository, or when asked to run, try or check an example.
 ---
 
 # Verify felspar-examples
@@ -19,7 +19,7 @@ Ready means the next command prints `ready`. Node must match `.node-version` (24
 
 Keys, by environment variable name only (never print them; each example reads `.env.local`, copied from its `.env.example`):
 
-- `FELSPAR_AGENT_KEY`: a company agent's key for a released job (app.felspar.ai, Workspace, Company agents). Every live decision needs it. Factory VMs have none for this repository, so a live run is **Not run: no FELSPAR_AGENT_KEY** there.
+- `FELSPAR_AGENT_KEY`: a company agent's key for a released job (app.felspar.ai, Settings, Company agents). Every live decision needs it. Factory VMs have none for this repository, so a live run is **Not run: no FELSPAR_AGENT_KEY** there.
 - `AI_GATEWAY_API_KEY` (or a ChatGPT login), `EXA_API_KEY`, `AGENTMAIL_API_KEY`: only for running an Eve agent by hand with `npm run dev`.
 
 The checks below need no key and make no call outside this machine.
@@ -36,6 +36,7 @@ Expect `ready`, exit 0. `not ready: ...` names what to fix (usually: run setup a
 
 Pick the features the change touches (`features/README.md` maps each to its files):
 
+- How the Eve agents work a case, and shadow mode: `features/eve-agents.md`.
 - Action gate in the AgentMail Eve agent: `features/eve-action-gate.md`.
 - Coding-agent hook and its Linear approvals: `features/claude-code-hook.md`.
 - Shared files and example scripts: `features/shared-and-syntax.md`.

@@ -10,7 +10,7 @@ Nothing in this demo touches a real cloud. In [`demo/bin`](demo/bin), `aws`, `te
 ## Before you start (once)
 
 1. **A released pack.** In Felspar, draft a pack from `policy.md` (or your own policy) and release it ([draft a pack](https://docs.felspar.ai/guides/draft-a-pack)). Note the job's ID.
-2. **An agent key.** In Felspar → Workspace → Company agents, register an agent for that job and create its key.
+2. **An agent key.** In Felspar → Settings → Company agents, register an agent for that job and create its key.
 3. **Linear (for the approval steps).** Create a read-only API key. In a team you can use, create tickets whose keys appear in branch names, such as `KC-41`:
    - `KC-41`: labelled `production`, with a due date, moved to **Approved** by someone *other* than its creator.
    - `KC-42`: the same, but moved to Approved by its own creator.
