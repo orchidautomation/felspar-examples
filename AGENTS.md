@@ -18,7 +18,7 @@ Small, complete projects that show how to call Felspar: send a case's facts, get
 - Each example is self-contained: it installs on its own (`npm ci` in its folder), with its own lockfile. Never make one import from another or from the root.
 - `eve-agent` and `eve-agent-agentmail` share files that must stay identical (`scripts/check-shared.mjs` lists them). Change both together.
 - Examples pin `@felspar/sdk` and the Python `felspar` package to published versions; bump every example together and regenerate its lockfile with `npm install`, never by hand.
-- The samples come from fictional companies (Harbor Cloud, Kestrel Analytics, Kettle Creek Software). Never use a real customer's policy, ticket or name.
+- The samples come from fictional companies (Pennywhistle Freight, Harbor Cloud, Kestrel Analytics, Kettle Creek Software). Never use a real customer's policy, ticket or name.
 - Examples read keys from `.env.local` (copied from `.env.example`); never write a key into an example or its README.
 - `scripts/agent-yaml.mjs`, `scripts/pullfrog-autofix.mjs` and `scripts/tested-tree.mjs` are copies of orchid-setup's factory templates: change the template and copy it again.
 

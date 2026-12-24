@@ -156,6 +156,12 @@ await file(
   "agent/hooks/decisions.ts",
   `import {defineHook} from 'eve/hooks'; import {events} from '../lib/gate.ts'; export default defineHook({ events:{ '*':async (e,c)=>{ if ((e.type==='call.settled' || e.type==='action.result') && await (await fetch('${origin}/drop')).json()) return; events['*'](e,c); }} });`,
 );
+// The built server refuses callers without credentials. This one is a fixture on
+// loopback; never copy it into an agent.
+await file(
+  "agent/channels/eve.ts",
+  `import {eveChannel} from 'eve/channels/eve'; import {none} from 'eve/channels/auth'; export default eveChannel({auth:none()});`,
+);
 const modelRest = await readFile(
   new URL("../tests/fixtures/eve-scripted-model.txt", import.meta.url),
   "utf8",
@@ -205,17 +211,11 @@ const port = portServer.address().port;
 await new Promise((r) => portServer.close(r));
 const logs = [];
 let proc;
-async function start(resume = false) {
+const serve = ["dev", "--no-ui", "--no-default-extensions", "--port", String(port)];
+function eve(args) {
   proc = spawn(
     path.join(install, "node_modules/.bin/eve"),
-    [
-      "dev",
-      "--no-ui",
-      "--no-default-extensions",
-      "--port",
-      String(port),
-      ...(resume ? ["--resume"] : []),
-    ],
+    args,
     {
       cwd: project,
       detached: true,
@@ -233,15 +233,19 @@ async function start(resume = false) {
       },
     },
   );
+  proc.stdout.on("data", (chunk) => logs.push(String(chunk)));
+  proc.stderr.on("data", (chunk) => logs.push(String(chunk)));
+}
+async function start(args = serve) {
+  eve(args);
   await new Promise((resolve, reject) => {
     const timer = setTimeout(
       () => reject(new Error("Eve startup timed out")),
       60000,
     );
     const got = (chunk) => {
-      const text = String(chunk);
-      logs.push(text);
-      if (text.includes("server listening")) {
+      // `eve dev` says it is ready; `eve start` prints its address.
+      if (/ready at|listening/iu.test(String(chunk))) {
         clearTimeout(timer);
         resolve();
       }
@@ -330,8 +334,17 @@ try {
   assert.equal(child?.type, "denied");
   assert.equal(executions.length, 1);
   await stop();
-  await start(true);
-  await send(client.sessions.attach(session.id), "draft");
+  // A decision outlives the process that recorded it. `eve dev` keeps sessions
+  // only while it runs, so this part runs the built agent, as a deployment does.
+  eve(["build", "--skip-sandbox-prewarm"]);
+  assert.equal((await once(proc, "exit"))[0], 0, "eve build");
+  const built = ["start", "--host", "127.0.0.1", "--port", String(port)];
+  await start(built);
+  const kept = await create();
+  await send(kept, "decide");
+  await stop();
+  await start(built);
+  await send(client.sessions.attach(kept.id), "draft");
   assert.equal(executions.length, 2);
   console.log(
     JSON.stringify(

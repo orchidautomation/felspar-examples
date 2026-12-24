@@ -1,6 +1,8 @@
 # Felspar agent on Eve, with gated email drafts
 
-The [`eve-agent`](../eve-agent) example, plus an [AgentMail](https://agentmail.to) inbox the agent can write drafts in. Every draft passes Felspar's **action gate** first. The gate allows a draft only when all of these hold:
+The [`eve-agent`](../eve-agent) example, plus an [AgentMail](https://agentmail.to) inbox the agent can write drafts in. Read that README first: the settings file, your own records, shadow mode and the checks work the same way here.
+
+Every draft passes Felspar's **action gate** first. The gate allows a draft only when all of these hold:
 
 - Felspar decided this case, and Felspar re-verifies that decision's receipt.
 - The decided outcome lists the output the draft writes (here, a `customer-reply`).
@@ -12,42 +14,38 @@ Anything else is denied, with the company's next step instead. The agent never s
 agent ─ get_job_decision ─► outcome: billing-team   (lists the output customer-reply)
       ─ check_output ─────► pass
       ─ create_draft ─────► gate: receipt verified, outcome allows customer-reply, text matches ─► draft saved
+      ─ apply_decision ───► gate: receipt verified ─► ticket assigned to Billing
 ```
+
+The sample queue is support tickets at Harbor Cloud, a fictional hosting company.
 
 ## Run it
 
-1. Do steps 1–2 of [`eve-agent`](../eve-agent#run-it).
+1. Do steps 1 and 2 of [`eve-agent`](../eve-agent#run-it). To try the sample, make the job from [`samples/policy.md`](samples/policy.md), with the outcomes `billing-team` and `technical-support` and the output `customer-reply`.
 2. In [AgentMail](https://agentmail.to), create an inbox for the agent and an API key.
-3. `cp .env.example .env.local` and fill in both keys, the inbox, and your job and output ids. The defaults are for a support-routing job.
-4. `npm run dev`, then paste a ticket.
+3. `npm install`, then `cp .env.example .env.local` and fill in the keys and the inbox.
+4. Check that the job, record kinds, outcomes and `drafts` in [`agent/settings.ts`](agent/settings.ts) match your job.
+5. `npm run dev`, then type `work ticket HC-1201`.
+
+It starts in shadow mode, which writes no drafts. Set `mode: "live"` to write them. Until you trust it, list your own address in `drafts.onlyTo`: a draft to anyone else is denied.
 
 ## What's added to `eve-agent`
 
 | File | What it does |
 | --- | --- |
 | `agent/connections/agentmail.ts` | The inbox: list, read and create drafts. No tool that sends or edits one |
-| `agent/lib/felspar-gate.ts` | The gate, from [`@felspar/sdk`](https://www.npmjs.com/package/@felspar/sdk): which tool writes which output, and the fields it may set |
-| `agent/hooks/felspar-decisions.ts` | Records each Felspar decision and output check so the gate can check them |
+| `drafts` in `agent/settings.ts` | The output a draft writes, the draft field that names the case, and test addresses |
+| `agent/instructions.md` | When to write a draft |
 
-The rules come from the released pack, not from this code: change the policy, release it, and the gate follows. [How the gate works](https://docs.felspar.ai/guides/pre-action-gate).
+The rules come from the released job, not from this code: change the policy, release it, and the gate follows. [How the gate works](https://docs.felspar.ai/guides/pre-action-gate).
 
-## Durable Eve gate state
+## How long a decision counts
 
-This example requires `@felspar/sdk ^0.9.0`, which includes the durable Eve gate exports. The lockfile installs the published `0.9.0` package. Eve remains pinned to `0.71.0`.
+The hook in `agent/hooks/felspar-decisions.ts` saves each decision and output check in the Eve session, and the gate reads them back, so a session on a deployed agent can still act after a restart. `eve dev` keeps sessions only while it runs.
 
-Use the same host-controlled state handle in the hook and approval policy. Keep it private to this tenant and session. Each subagent needs its own decision and output check. Resume local sessions with `eve dev --resume`. Missing usable evidence requires a fresh decision and output check. Do not overwrite the hook's `*` handler.
+- Saved evidence is never enough alone. Every action needs Felspar to confirm the receipt and the output check again, for the same case and the exact text.
+- Each subagent needs its own decision and output check.
+- Keep the saved state private to the app: never give the model a tool that writes it.
+- Keep the hook in its own file. It handles every event, and another `*` handler in the same file would replace it. Removing it is not detected, but nothing new can then be approved.
 
-Previously saved evidence can remain usable after a recorder error or missed callback only when fresh action-time receipt verification and output-check readback succeed, with the exact text, session, case and tenant credentials still matching. Corrupt or unreadable state, a rejected receipt, an unavailable output check or any mismatch denies the action. Silent hook removal/replacement is not detected: successful verification does not establish that the recorder is still running.
-
-To run the deterministic runtime proof against a candidate SDK, install exact Eve and AI SDK versions in a scratch directory, then run from the repository root:
-
-```sh
-npm install --prefix /tmp/eve-proof --no-audit --no-fund eve@0.71.0 ai@7.0.163
-npm run test:eve -- /tmp/eve-proof /path/to/felspar/packages/sdk/src
-```
-
-The probe uses local mock MCP servers and a scripted model. It checks the action executor count for decisions, output checks, negative cases, child sessions and cold resume. No real inbox or model API is used. Repeat with Eve `0.83.0` or `1.0.0-rc.6` in a separate scratch directory.
-
-Each spawned Eve process explicitly disables CLI telemetry, including after cold restart. It also replaces inherited Node preloads with a guard that rejects non-loopback global `fetch` calls, including incidental gateway metadata requests. These changes affect only the child environment, not machine preferences. Other host configuration and network APIs remain outside the guard; this is not a general network sandbox.
-
-The example's own `npm test` runs this proof using its installed Eve and SDK. The existing SDK examples check invokes that script, and this repository's CI runs it after installation.
+`npm run test:gate`, from a clone of the whole repository, checks this on real Eve sessions with a scripted model and no key: a wrong case, changed text, altered evidence, another session, a subagent, and a restart of the built agent.

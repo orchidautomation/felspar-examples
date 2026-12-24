@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/check-shared.mjs && node --test 'tests/*.test.mjs' 'scripts/*.test.mjs'",
-    "check": "node scripts/check-syntax.mjs && npm test && npm run test --prefix eve-agent-agentmail && npm test --prefix claude-code-hooks",
+    "check": "node scripts/check-syntax.mjs && npm test && npm test --prefix eve-agent && npm test --prefix eve-agent-agentmail && npm run test:gate --prefix eve-agent-agentmail && npm test --prefix claude-code-hooks",
     "test:eve": "node scripts/check-eve-runtime.mjs"
   },
   "devDependencies": {
-    "@felspar/sdk": "^0.9.0"
+    "@felspar/sdk": "^0.10.0"
   }
 }
