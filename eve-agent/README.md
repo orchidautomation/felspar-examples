@@ -27,7 +27,7 @@ The tests run this agent's own files with a scripted model and a fake Felspar on
 
 ## Run it
 
-1. In [Felspar](https://app.felspar.ai), release a job. To try the sample, make one from [`samples/policy.md`](samples/policy.md), with the outcomes `pay-claim`, `decline-claim` and `claims-lead`. The settings leave `claims-lead` out on purpose, so those claims go to a person.
+1. In [Felspar](https://app.felspar.ai), release a job. To try the sample, make one from [`samples/policy.md`](samples/policy.md), with the outcomes `pay-claim`, `decline-claim` and `claims-lead`. The settings leave `claims-lead` out on purpose, so those claims go to a person. Felspar also holds declines for a person unless the job says they may act alone, so tell your assistant to draft the job with `adverseOutcomes: "act"` if you want sample declines such as `CLM-1077` to go through.
 2. In Settings → Company agents, register an agent for that job and create its key.
 3. `cp .env.example .env.local` and paste in the key, plus a [Vercel AI Gateway](https://vercel.com/ai-gateway) key for the model.
 4. Check that the job ID, record kinds and outcomes in [`agent/settings.ts`](agent/settings.ts) match your job.
