@@ -19,7 +19,7 @@ Ready means the next command prints `ready`. Node must match `.node-version` (24
 
 Keys, by environment variable name only (never print them; each example reads `.env.local`, copied from its `.env.example`):
 
-- `FELSPAR_AGENT_KEY`: a company agent's key for a released job (app.felspar.ai, Workspace, Company agents). Every live decision needs it. Factory VMs have none for this repository, so a live run is **Not run: no FELSPAR_AGENT_KEY** there.
+- `FELSPAR_AGENT_KEY`: a company agent's key for a released job (app.felspar.ai, Settings, Company agents). Every live decision needs it. Factory VMs have none for this repository, so a live run is **Not run: no FELSPAR_AGENT_KEY** there.
 - `AI_GATEWAY_API_KEY` (or a ChatGPT login), `EXA_API_KEY`, `AGENTMAIL_API_KEY`: only for running an Eve agent by hand with `npm run dev`.
 
 The checks below need no key and make no call outside this machine.

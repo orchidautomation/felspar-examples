@@ -17,7 +17,7 @@ verified:  reproduced
 
 ## Run it
 
-1. In [Felspar](https://app.felspar.ai) → Workspace → Company agents, register an agent for a released job and create its key.
+1. In [Felspar](https://app.felspar.ai) → Settings → Company agents, register an agent for a released job and create its key.
 2. Install it (Python 3.11 or later):
 
    ```sh

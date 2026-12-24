@@ -13,7 +13,7 @@ Each folder is a complete project. Copy one, install it (`npm install`, or `pip 
 | [`crm-and-agent`](crm-and-agent) | A CRM workflow and an agent qualify the same companies from one sales policy, and get the same decisions. |
 | [`claude-code-hooks`](claude-code-hooks) | A Claude Code and Codex hook that checks each command against your engineering policy, with approvals read from Linear. |
 
-You need Node.js 24.15 or later (Python 3.11 or later for `no-agent-python`) and a Felspar agent key: in [Felspar](https://app.felspar.ai) → Workspace → Company agents, register an agent for a released job and create its key. The Eve examples also need a model: a [Vercel AI Gateway](https://vercel.com/ai-gateway) key, or a ChatGPT subscription through `/login`.
+You need Node.js 24.15 or later (Python 3.11 or later for `no-agent-python`) and a Felspar agent key: in [Felspar](https://app.felspar.ai) → Settings → Company agents, register an agent for a released job and create its key. The Eve examples also need a model: a [Vercel AI Gateway](https://vercel.com/ai-gateway) key, or a ChatGPT subscription through `/login`.
 
 The samples come from fictional companies: Pennywhistle Freight's damage claims, Harbor Cloud's support-ticket routing, Kestrel Analytics' sales qualification and Kettle Creek Software's coding agent policy. Nothing else is job-specific: the agents learn what each job needs from Felspar.
 

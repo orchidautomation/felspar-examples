@@ -259,7 +259,7 @@ Regenerate from a Felspar source checkout: `node scripts/generate-example-decisi
 ## Run it
 
 1. Copy [`policy.md`](policy.md) into a Google Doc and connect it in [Felspar](https://app.felspar.ai). Draft its pack with Felspar's plugin, then approve and release it.
-2. In Workspace → Company agents, register an agent for `kestrel-sales-qualification` and copy its key.
+2. In Settings → Company agents, register an agent for `kestrel-sales-qualification` and copy its key.
 3. `npm install` (Node.js 24.15 or later), then `cp .env.example .env.local` and paste in the key.
 4. `npm run decide`, then `npm run verify`.
 

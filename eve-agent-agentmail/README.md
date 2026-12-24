@@ -21,7 +21,7 @@ The sample queue is support tickets at Harbor Cloud, a fictional hosting company
 
 ## Run it
 
-1. Do steps 1 and 2 of [`eve-agent`](../eve-agent#run-it). To try the sample, make the job from [`samples/policy.md`](samples/policy.md), with the outcomes `billing-team` and `technical-support` and the output `customer-reply`.
+1. Do steps 1 and 2 of [`eve-agent`](../eve-agent#run-it). To try the sample, make the job from [`samples/policy.md`](samples/policy.md), with the outcomes `billing-team`, `technical-support` and `support-lead`, and the output `customer-reply` for the first two. The settings leave `support-lead` out on purpose, so those tickets go to a person.
 2. In [AgentMail](https://agentmail.to), create an inbox for the agent and an API key.
 3. `npm install`, then `cp .env.example .env.local` and fill in the keys and the inbox.
 4. Check that the job, record kinds, outcomes and `drafts` in [`agent/settings.ts`](agent/settings.ts) match your job.

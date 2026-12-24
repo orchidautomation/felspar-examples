@@ -66,7 +66,7 @@ A flagged call runs, and the agent is told the same things.
 
 ## Run it
 
-1. In [Felspar](https://app.felspar.ai) → Workspace → Company agents, register an agent for your released job and create its key. To use the fictional policy, draft a pack from `policy.md` first ([draft a pack](https://docs.felspar.ai/guides/draft-a-pack)).
+1. In [Felspar](https://app.felspar.ai) → Settings → Company agents, register an agent for your released job and create its key. To use the fictional policy, draft a pack from `policy.md` first ([draft a pack](https://docs.felspar.ai/guides/draft-a-pack)).
 2. Create a Linear API key with read access only.
 3. Put both in the environment the CLI runs in, not in a file in the repository, where the agent could read them:
 
