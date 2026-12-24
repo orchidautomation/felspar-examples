@@ -65,7 +65,7 @@ handOffTo: "Property manager",
 | `model` | Any model Eve supports |
 | `mode` | `shadow` changes nothing; `live` acts |
 | `reads.source`, `reads.kinds` | Where records come from, and which kinds the job takes |
-| `reads.pasted`, `reads.web` | Also accept records a person pastes, or pages the agent reads |
+| `reads.pasted`, `reads.web` | Also accept records a person pastes, or pages the agent reads. Both are off: the code can't check these against your own system, so the agent could send one with the wrong words |
 | `outcomes` | What each outcome does. One you leave out goes to a person |
 | `handOffTo` | Who takes a case the agent can't finish |
 | `desk` | Where actions and hand-offs go |
