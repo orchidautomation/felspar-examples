@@ -1,6 +1,6 @@
 schema: orchid.agent/v2
-# Felspar's examples. Work is tracked in Felspar's Linear team, whose default repository is felspar, so an
-# FSP issue reaches this repository by naming it under `## Repository` (`Primary: orchidautomation/felspar-examples`).
+# Felspar's examples. Work is tracked in Felspar's Linear team (`FSP`) under the `Felspar Examples` project,
+# which the Factory gateway maps explicitly to `orchidautomation/felspar-examples` (all other FSP projects default to `felspar`).
 # The repository is public: Linear issues are not mirrored to GitHub issues.
 linear:
   team: FSP
